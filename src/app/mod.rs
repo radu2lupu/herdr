@@ -349,6 +349,7 @@ impl App {
             },
             drag: None,
             workspace_press: None,
+            last_workspace_click: None,
             tab_press: None,
             selection: None,
             context_menu: None,

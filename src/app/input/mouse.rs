@@ -574,8 +574,21 @@ impl AppState {
                     Some(_) => {}
                     None => {
                         if let Some(press) = workspace_press {
-                            self.switch_workspace(press.ws_idx);
-                            self.mode = Mode::Terminal;
+                            let now = std::time::Instant::now();
+                            let is_double = self
+                                .last_workspace_click
+                                .is_some_and(|(idx, t)| {
+                                    idx == press.ws_idx
+                                        && now.duration_since(t).as_millis() < 300
+                                });
+                            if is_double {
+                                self.last_workspace_click = None;
+                                super::modal::open_rename_workspace(self, press.ws_idx);
+                            } else {
+                                self.last_workspace_click = Some((press.ws_idx, now));
+                                self.switch_workspace(press.ws_idx);
+                                self.mode = Mode::Terminal;
+                            }
                             return None;
                         }
                         if let Some(press) = tab_press {
